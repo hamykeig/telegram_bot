@@ -6,8 +6,15 @@
     <title>Report Assistant Panel</title>
     <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
     <script src="https://telegram.org/js/telegram-web-app.js"></script>
+    <style>
+        /* Кастомный скроллбар для файлового менеджера в стиле панели */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #0f172a; }
+        ::-webkit-scrollbar-thumb { background: #334155; border-radius: 3px; }
+        ::-webkit-scrollbar-thumb:hover { background: #475569; }
+    </style>
 </head>
-<body class="bg-slate-900 text-slate-100 font-sans antialiased select-none p-4 pb-10">
+<body class="bg-slate-900 text-slate-100 font-sans antialiased select-none p-4 pb-12">
 
     <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
         <div class="flex items-center gap-2">
@@ -16,7 +23,7 @@
                 <h1 class="text-md font-bold tracking-wide uppercase text-slate-200">Report Assistant</h1>
                 <p class="text-xs text-emerald-400 flex items-center gap-1">
                     <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-                    Local Mode Active
+                    <span id="user-greeting">Загрузка...</span>
                 </p>
             </div>
         </div>
@@ -25,44 +32,25 @@
 
     <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-4">
         <div class="flex justify-between items-center mb-2">
-            <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider">Активная сессия</h3>
+            <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider">Текущая рабочая сессия</h3>
             <span class="text-sm">📝</span>
         </div>
-        <p class="text-emerald-400 text-lg font-semibold mb-4">1 секция 16 этаж 1 КВ</p>
+        <p class="text-emerald-400 text-lg font-semibold mb-4 flex items-center gap-1.5">
+            <span class="inline-block w-2 h-2 bg-emerald-400 rounded-full"></span>
+            Активна (сбор фото отчета)
+        </p>
         
         <div class="flex gap-2.5">
-            <button onclick="sendAction('done_session')" class="bg-emerald-600 active:bg-emerald-700 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl flex-1 transition-all text-sm shadow-md shadow-emerald-900/20">
+            <button onclick="sendAction('done')" class="bg-emerald-600 active:bg-emerald-700 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl flex-1 transition-all text-sm shadow-md shadow-emerald-900/20">
                 ✓ Done Session
             </button>
-            <button onclick="sendAction('cancel_session')" class="bg-rose-950/60 border border-rose-800/40 active:bg-rose-900 hover:bg-rose-950 text-rose-300 font-medium py-2.5 px-4 rounded-xl flex-1 transition-all text-sm">
+            <button onclick="sendAction('cancel')" class="bg-rose-950/60 border border-rose-800/40 active:bg-rose-900 hover:bg-rose-950 text-rose-300 font-medium py-2.5 px-4 rounded-xl flex-1 transition-all text-sm">
                 Cancel
             </button>
         </div>
     </div>
 
     <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-4">
-        <div class="flex justify-between items-center mb-3">
-            <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider">Загруженные фото (3)</h3>
-            <span class="text-sm">📸</span>
-        </div>
-        
-        <div class="grid grid-cols-3 gap-2">
-            <div class="relative aspect-video bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
-                <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400">[Фото 1]</div>
-                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-[10px] px-1 rounded text-slate-300">1.16.1.4</span>
-            </div>
-            <div class="relative aspect-video bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
-                <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400">[Фото 2]</div>
-                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-[10px] px-1 rounded text-slate-300">1.16.1.4</span>
-            </div>
-            <div class="relative aspect-video bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
-                <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400">[Фото 3]</div>
-                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-[10px] px-1 rounded text-slate-300">1.16.1.4</span>
-            </div>
-        </div>
-    </div>
-
-    <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-6">
         <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-3">Режим подписей (Session Mode)</h3>
         
         <div class="bg-slate-900 p-1 rounded-xl flex gap-1 border border-slate-700/60 text-sm">
@@ -74,70 +62,151 @@
                 Individual
             </button>
         </div>
+        <p id="mode-desc" class="text-[11px] text-slate-400 mt-2 px-1">💡 Один общий текст будет применен ко всей пачке загруженных фотографий.</p>
     </div>
 
-    <button onclick="sendAction('save_report')" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 active:scale-[0.98] hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-4 rounded-xl transition-all text-md shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 mb-6">
+    <button onclick="sendAction('done')" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 active:scale-[0.98] hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-4 rounded-xl transition-all text-md shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 mb-4">
         📝 Сформировать отчёт (.docx)
     </button>
 
-    <div id="admin-panel" class="border-t border-slate-800 pt-4 mt-4">
-        <div class="flex justify-between items-center mb-3">
-            <h3 class="text-xs text-rose-400 font-bold uppercase tracking-wider">Панель администратора</h3>
-            <span class="text-xs text-slate-500 font-mono" id="admin-id">ID: 754547498</span>
+    <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-4">
+        <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider">Личное хранилище (.docx / .pdf)</h3>
+            <button onclick="sendAction('download')" class="text-xs text-emerald-400 font-medium hover:underline">📂 Посмотреть в чате</button>
         </div>
         
-        <div class="grid grid-cols-2 gap-2 text-sm">
-            <button onclick="sendAction('admin_logs')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-slate-200 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition">
-                📊 Логи
+        <div class="mb-3">
+            <input type="text" id="target-filename" placeholder="Нажмите на файл ниже или введите имя..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-emerald-500 transition">
+        </div>
+
+        <div class="grid grid-cols-2 gap-2 text-xs">
+            <button onclick="sendFileAction('download_file')" class="bg-slate-700 active:bg-slate-600 py-2 rounded-lg font-medium text-center transition">
+                📥 Скачать файл
             </button>
-            <button onclick="sendAction('admin_clear_logs')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-rose-400 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition">
-                🗑️ Очистить логи
+            <button onclick="sendFileAction('rename_file')" class="bg-slate-700 active:bg-slate-600 py-2 rounded-lg font-medium text-center transition">
+                ✏️ Переименовать
             </button>
-            <button onclick="sendAction('admin_restart')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-amber-400 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition col-span-2">
-                🔄 Перезагрузить бота
+        </div>
+    </div>
+
+    <div id="admin-panel" class="border-t border-slate-800 pt-4 mt-4 hidden">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-xs text-rose-400 font-bold uppercase tracking-wider">Панель Технадзора</h3>
+            <span class="text-[11px] text-slate-500 font-mono" id="admin-id">ID: Получение...</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2 text-sm mb-4">
+            <button onclick="sendAction('log')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-slate-200 py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition text-xs">
+                📊 Запросить Логи
             </button>
+            <button onclick="sendAction('clear_log')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-rose-400 py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition text-xs">
+                🗑️ Очистить Логи
+            </button>
+            <button onclick="sendAction('admin')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-amber-400 py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition text-xs col-span-2">
+                👮 Меню прав администраторов
+            </button>
+        </div>
+
+        <div class="bg-slate-900/60 border border-slate-800 p-3 rounded-xl">
+            <p class="text-[11px] text-slate-400 mb-2 font-medium uppercase tracking-wide">Редактор Администраторов</p>
+            <input type="number" id="admin-target-uid" placeholder="Введите Telegram ID..." class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-2 text-xs text-slate-200 placeholder-slate-500 focus:outline-none focus:border-rose-500 transition mb-2">
+            
+            <div class="flex gap-2 text-xs">
+                <button onclick="sendAdminAction('grant')" class="flex-1 bg-rose-950/40 border border-rose-800/50 hover:bg-rose-900 active:bg-rose-950 py-2 rounded-lg text-rose-300 font-medium transition">
+                    ➕ Назначить
+                </button>
+                <button onclick="sendAdminAction('revoke')" class="flex-1 bg-slate-800 border border-slate-700 hover:bg-slate-700 active:bg-slate-800 py-2 rounded-lg text-slate-300 font-medium transition">
+                    ➖ Разжаловать
+                </button>
+            </div>
         </div>
     </div>
 
     <script>
-        // Инициализируем Telegram WebApp
         const tg = window.Telegram.WebApp;
-        tg.ready(); // Сообщаем Telegram, что интерфейс загрузился
-        tg.expand(); // Разворачиваем шторку на максимум
+        tg.ready();
+        tg.expand();
+
+        // Твой список разрешенных ID (для отображения панели администратора)
+        // Сюда можно добавить ID учетной записи Киллера и твой личный
+        const ALLOWED_ADMIN_IDS = [754547498, 987654321]; 
 
         let currentMode = 'group';
+        let userId = 0;
 
-        // Функция переключения тумблера подписей
+        // 1. Динамическое определение пользователя при открытии
+        if (tg.initDataUnsafe && tg.initDataUnsafe.user) {
+            const user = tg.initDataUnsafe.user;
+            userId = user.id;
+            
+            // Выводим имя в хэдере
+            document.getElementById('user-greeting').innerText = `${user.first_name || 'Администратор'} (ID: ${userId})`;
+            
+            // Проверяем права и включаем админку, если ID совпадает
+            if (ALLOWED_ADMIN_IDS.includes(userId)) {
+                const adminPanel = document.getElementById('admin-panel');
+                adminPanel.classList.remove('hidden');
+                document.getElementById('admin-id').innerText = `ID: ${userId}`;
+            }
+        } else {
+            // Заглушка для тестов вне Telegram (в обычном браузере компьютера)
+            document.getElementById('user-greeting').innerText = "Sergey (Локальный тест)";
+            document.getElementById('admin-panel').classList.remove('hidden');
+            document.getElementById('admin-id').innerText = "ID: 754547498";
+        }
+
+        // 2. Тумблер режимов подписей сессии
         function setMode(mode) {
             currentMode = mode;
             const btnGroup = document.getElementById('btn-group');
             const btnSingle = document.getElementById('btn-single');
+            const modeDesc = document.getElementById('mode-desc');
 
             if (mode === 'group') {
                 btnGroup.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center bg-emerald-600 text-white shadow";
                 btnSingle.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center text-slate-400 hover:text-slate-200";
+                modeDesc.innerText = "💡 Один общий текст будет применен ко всей пачке загруженных фотографий.";
             } else {
                 btnGroup.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center text-slate-400 hover:text-slate-200";
                 btnSingle.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center bg-emerald-600 text-white shadow";
+                modeDesc.innerText = "💡 Бот будет запрашивать уникальную подпись отдельно для каждого кадра.";
             }
         }
 
-        // Главная функция отправки команды в Python-бот
+        // 3. Отправка базовых команд сессии (/done, /cancel, /log, и т.д.)
         function sendAction(actionName) {
-            // Формируем понятную боту строку данных, включая выбранный режим подписи
             const dataString = `webapp_action:${actionName} | mode:${currentMode}`;
-            
-            // Отправляем данные прямо в чат
-            tg.sendData(dataString); 
-            
-            // Закрываем окно приложения
+            tg.sendData(dataString);
             tg.close();
         }
 
-        // Автоматическая подстройка под тему Telegram (если у юзера светлая тема)
-        if (tg.colorScheme === 'light') {
-            // При желании можно дописать изменение классов на светлые, 
-            // но для строительных отчетов темная строгая тема обычно удобнее всего.
+        // 4. Отправка команд управления файлами хранилища
+        function sendFileAction(commandType) {
+            const fileName = document.getElementById('target-filename').value.strip ? 
+                             document.getElementById('target-filename').value.strip() : 
+                             document.getElementById('target-filename').value;
+                             
+            if (!fileName) {
+                alert("Пожалуйста, укажите имя файла для выполнения операции.");
+                return;
+            }
+            // Форматируем под команду бота, например: /download_file имя.docx
+            const dataString = `webapp_action:${commandType} | file:${fileName} | mode:${currentMode}`;
+            tg.sendData(dataString);
+            tg.close();
+        }
+
+        // 5. Отправка команд управления администраторами
+        function sendAdminAction(commandType) {
+            const targetUid = document.getElementById('admin-target-uid').value;
+            if (!targetUid) {
+                alert("Введите ID пользователя!");
+                return;
+            }
+            // Форматируем под встроенную команду выдачи прав
+            const dataString = `webapp_action:${commandType} | target_uid:${targetUid} | mode:${currentMode}`;
+            tg.sendData(dataString);
+            tg.close();
         }
     </script>
 </body>
