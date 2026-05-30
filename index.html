@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Report Assistant Panel</title>
+    <script src="https://cdn.jsdelivr.net/npm/@tailwindcss/browser@4"></script>
+    <script src="https://telegram.org/js/telegram-web-app.js"></script>
+</head>
+<body class="bg-slate-900 text-slate-100 font-sans antialiased select-none p-4 pb-10">
+
+    <div class="flex items-center justify-between border-b border-slate-800 pb-3 mb-4">
+        <div class="flex items-center gap-2">
+            <span class="text-xl">🛠️</span>
+            <div>
+                <h1 class="text-md font-bold tracking-wide uppercase text-slate-200">Report Assistant</h1>
+                <p class="text-xs text-emerald-400 flex items-center gap-1">
+                    <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
+                    Local Mode Active
+                </p>
+            </div>
+        </div>
+        <span class="text-xs bg-slate-800 px-2 py-1 rounded text-slate-400">v1.4</span>
+    </div>
+
+    <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-4">
+        <div class="flex justify-between items-center mb-2">
+            <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider">Активная сессия</h3>
+            <span class="text-sm">📝</span>
+        </div>
+        <p class="text-emerald-400 text-lg font-semibold mb-4">1 секция 16 этаж 1 КВ</p>
+        
+        <div class="flex gap-2.5">
+            <button onclick="sendAction('done_session')" class="bg-emerald-600 active:bg-emerald-700 hover:bg-emerald-500 text-white font-medium py-2.5 px-4 rounded-xl flex-1 transition-all text-sm shadow-md shadow-emerald-900/20">
+                ✓ Done Session
+            </button>
+            <button onclick="sendAction('cancel_session')" class="bg-rose-950/60 border border-rose-800/40 active:bg-rose-900 hover:bg-rose-950 text-rose-300 font-medium py-2.5 px-4 rounded-xl flex-1 transition-all text-sm">
+                Cancel
+            </button>
+        </div>
+    </div>
+
+    <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-4">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider">Загруженные фото (3)</h3>
+            <span class="text-sm">📸</span>
+        </div>
+        
+        <div class="grid grid-cols-3 gap-2">
+            <div class="relative aspect-video bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
+                <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400">[Фото 1]</div>
+                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-[10px] px-1 rounded text-slate-300">1.16.1.4</span>
+            </div>
+            <div class="relative aspect-video bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
+                <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400">[Фото 2]</div>
+                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-[10px] px-1 rounded text-slate-300">1.16.1.4</span>
+            </div>
+            <div class="relative aspect-video bg-slate-700 rounded-lg overflow-hidden border border-slate-600">
+                <div class="absolute inset-0 flex items-center justify-center text-xs text-slate-400">[Фото 3]</div>
+                <span class="absolute bottom-1 left-1 bg-slate-900/80 text-[10px] px-1 rounded text-slate-300">1.16.1.4</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="bg-slate-800/90 border border-slate-700/50 p-4 rounded-xl shadow-xl mb-6">
+        <h3 class="text-xs text-slate-400 font-bold uppercase tracking-wider mb-3">Режим подписей (Session Mode)</h3>
+        
+        <div class="bg-slate-900 p-1 rounded-xl flex gap-1 border border-slate-700/60 text-sm">
+            <button id="btn-group" onclick="setMode('group')" class="flex-1 py-2 rounded-lg font-medium transition-all text-center bg-emerald-600 text-white shadow">
+                Group Caption
+            </button>
+            <div class="flex items-center text-xs text-slate-500 font-bold px-1">vs</div>
+            <button id="btn-single" onclick="setMode('single')" class="flex-1 py-2 rounded-lg font-medium transition-all text-center text-slate-400 hover:text-slate-200">
+                Individual
+            </button>
+        </div>
+    </div>
+
+    <button onclick="sendAction('save_report')" class="w-full bg-gradient-to-r from-emerald-600 to-teal-600 active:scale-[0.98] hover:from-emerald-500 hover:to-teal-500 text-white font-bold py-3.5 px-4 rounded-xl transition-all text-md shadow-lg shadow-emerald-950/50 flex items-center justify-center gap-2 mb-6">
+        📝 Сформировать отчёт (.docx)
+    </button>
+
+    <div id="admin-panel" class="border-t border-slate-800 pt-4 mt-4">
+        <div class="flex justify-between items-center mb-3">
+            <h3 class="text-xs text-rose-400 font-bold uppercase tracking-wider">Панель администратора</h3>
+            <span class="text-xs text-slate-500 font-mono" id="admin-id">ID: 754547498</span>
+        </div>
+        
+        <div class="grid grid-cols-2 gap-2 text-sm">
+            <button onclick="sendAction('admin_logs')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-slate-200 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition">
+                📊 Логи
+            </button>
+            <button onclick="sendAction('admin_clear_logs')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-rose-400 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition">
+                🗑️ Очистить логи
+            </button>
+            <button onclick="sendAction('admin_restart')" class="bg-slate-800 border border-slate-700 hover:bg-slate-750 active:bg-slate-800 text-amber-400 py-2.5 px-3 rounded-xl flex items-center justify-center gap-2 transition col-span-2">
+                🔄 Перезагрузить бота
+            </button>
+        </div>
+    </div>
+
+    <script>
+        // Инициализируем Telegram WebApp
+        const tg = window.Telegram.WebApp;
+        tg.ready(); // Сообщаем Telegram, что интерфейс загрузился
+        tg.expand(); // Разворачиваем шторку на максимум
+
+        let currentMode = 'group';
+
+        // Функция переключения тумблера подписей
+        function setMode(mode) {
+            currentMode = mode;
+            const btnGroup = document.getElementById('btn-group');
+            const btnSingle = document.getElementById('btn-single');
+
+            if (mode === 'group') {
+                btnGroup.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center bg-emerald-600 text-white shadow";
+                btnSingle.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center text-slate-400 hover:text-slate-200";
+            } else {
+                btnGroup.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center text-slate-400 hover:text-slate-200";
+                btnSingle.className = "flex-1 py-2 rounded-lg font-medium transition-all text-center bg-emerald-600 text-white shadow";
+            }
+        }
+
+        // Главная функция отправки команды в Python-бот
+        function sendAction(actionName) {
+            // Формируем понятную боту строку данных, включая выбранный режим подписи
+            const dataString = `webapp_action:${actionName} | mode:${currentMode}`;
+            
+            // Отправляем данные прямо в чат
+            tg.sendData(dataString); 
+            
+            // Закрываем окно приложения
+            tg.close();
+        }
+
+        // Автоматическая подстройка под тему Telegram (если у юзера светлая тема)
+        if (tg.colorScheme === 'light') {
+            // При желании можно дописать изменение классов на светлые, 
+            // но для строительных отчетов темная строгая тема обычно удобнее всего.
+        }
+    </script>
+</body>
+</html>
